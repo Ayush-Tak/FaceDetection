@@ -62,5 +62,6 @@ The system is composed of three Docker containers:
 To run the unit tests within the Docker container:
 
 ```bash
-docker-compose exec backend pytest -v
+docker-compose exec backend bash -c "pip install pytest pytest-asyncio httpx && python -m pytest"
+
 ```
