@@ -125,12 +125,14 @@ export default function App() {
             />
           )}
 
-          <div style={{ marginTop: activeTab === 'upload' && !isStreaming && status !== 'completed' ? '16px' : '0' }}>
-            <VideoFeed
-              frameData={frameData}
-              isActive={isStreaming || status === 'completed'}
-            />
-          </div>
+          {activeTab === 'upload' && (
+            <div style={{ marginTop: !isStreaming && status !== 'completed' ? '16px' : '0' }}>
+              <VideoFeed
+                frameData={frameData}
+                isActive={isStreaming || status === 'completed'}
+              />
+            </div>
+          )}
 
           {status === 'completed' && (
             <div style={{ marginTop: '12px', display: 'flex', gap: '12px' }}>

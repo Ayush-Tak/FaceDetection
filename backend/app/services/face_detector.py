@@ -157,18 +157,15 @@ class FaceDetector:
         self.input_name = self.session.get_inputs()[0].name
         logger.info("FaceDetector loaded: %s", model_path)
 
-    def detect(self, pil_image: Image.Image) -> FaceDetection | None:
+    def detect_all(self, pil_image: Image.Image) -> list[FaceDetection]:
         """
-        Detect a single face in the given image.
-
-        The task assumes only one face is present, so this returns the
-        highest-confidence detection or None if no face is found.
+        Detect all faces in the given image.
 
         Args:
             pil_image: RGB PIL Image.
 
         Returns:
-            FaceDetection with bounding box and confidence, or None.
+            List of FaceDetection objects, one per detected face.
         """
         # Ensure RGB
         if pil_image.mode != "RGB":
@@ -191,29 +188,40 @@ class FaceDetector:
         filtered_boxes = all_boxes[mask]
 
         if len(filtered_scores) == 0:
-            return None
+            return []
 
         # Apply NMS
         keep_indices = _nms(filtered_boxes, filtered_scores, self.nms_iou_threshold)
 
         if not keep_indices:
-            return None
+            return []
 
-        # Take highest confidence detection (task assumes 1 face)
-        best_idx = keep_indices[0]
-        score = float(filtered_scores[best_idx])
-        box = filtered_boxes[best_idx]
+        detections = []
+        for idx in keep_indices:
+            score = float(filtered_scores[idx])
+            box = filtered_boxes[idx]
 
-        # Scale normalized coordinates back to original image size
-        x1 = max(0, int(box[0] * orig_w))
-        y1 = max(0, int(box[1] * orig_h))
-        x2 = min(orig_w, int(box[2] * orig_w))
-        y2 = min(orig_h, int(box[3] * orig_h))
+            # Scale normalized coordinates back to original image size
+            x1 = max(0, int(box[0] * orig_w))
+            y1 = max(0, int(box[1] * orig_h))
+            x2 = min(orig_w, int(box[2] * orig_w))
+            y2 = min(orig_h, int(box[3] * orig_h))
 
-        return FaceDetection(
-            x=x1,
-            y=y1,
-            width=x2 - x1,
-            height=y2 - y1,
-            confidence=round(score, 4),
-        )
+            detections.append(FaceDetection(
+                x=x1,
+                y=y1,
+                width=x2 - x1,
+                height=y2 - y1,
+                confidence=round(score, 4),
+            ))
+
+        return detections
+
+    def detect(self, pil_image: Image.Image) -> FaceDetection | None:
+        """
+        Detect the highest-confidence face in the given image.
+
+        Convenience wrapper around detect_all() for single-face use cases.
+        """
+        results = self.detect_all(pil_image)
+        return results[0] if results else None

@@ -253,26 +253,29 @@ async def live_webcam(websocket: WebSocket):
 
                 frame_count += 1
 
-                # Detect face
-                detection = detector.detect(pil_image)
+                # Detect all faces
+                detections = detector.detect_all(pil_image)
 
-                # Draw ROI if detected
-                if detection:
-                    annotated = draw_roi(pil_image, detection)
+                # Draw ROI for all detected faces
+                if detections:
+                    from app.services.roi_drawer import draw_all_roi
+                    annotated = draw_all_roi(pil_image, detections)
 
                     # Store in DB (throttled — every 5th frame to avoid overload)
                     if frame_count % 5 == 0:
-                        roi_record = __import__("app.models", fromlist=["ROIDetection"]).ROIDetection(
-                            session_id=session.id,
-                            frame_number=frame_count,
-                            timestamp_ms=frame_count * 33,  # ~30fps estimate
-                            x=detection.x,
-                            y=detection.y,
-                            width=detection.width,
-                            height=detection.height,
-                            confidence=detection.confidence,
-                        )
-                        db.add(roi_record)
+                        from app.models import ROIDetection
+                        for det in detections:
+                            roi_record = ROIDetection(
+                                session_id=session.id,
+                                frame_number=frame_count,
+                                timestamp_ms=frame_count * 33,
+                                x=det.x,
+                                y=det.y,
+                                width=det.width,
+                                height=det.height,
+                                confidence=det.confidence,
+                            )
+                            db.add(roi_record)
                         await db.flush()
                 else:
                     annotated = pil_image
@@ -283,13 +286,24 @@ async def live_webcam(websocket: WebSocket):
                     "type": "frame",
                     "frame_number": frame_count,
                     "frame": result_b64,
+                    "faces": [
+                        {
+                            "x": d.x,
+                            "y": d.y,
+                            "width": d.width,
+                            "height": d.height,
+                            "confidence": d.confidence,
+                        }
+                        for d in detections
+                    ],
+                    "face_count": len(detections),
                     "roi": {
-                        "x": detection.x,
-                        "y": detection.y,
-                        "width": detection.width,
-                        "height": detection.height,
-                    } if detection else None,
-                    "confidence": detection.confidence if detection else None,
+                        "x": detections[0].x,
+                        "y": detections[0].y,
+                        "width": detections[0].width,
+                        "height": detections[0].height,
+                    } if detections else None,
+                    "confidence": detections[0].confidence if detections else None,
                     "session_id": str(session.id),
                 })
 

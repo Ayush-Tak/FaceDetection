@@ -2,13 +2,10 @@
  * API service — HTTP and WebSocket helpers for the backend.
  */
 
-const API_BASE = window.location.hostname === 'localhost'
-  ? 'http://localhost:8000'
-  : '';
+const API_BASE = '';
 
-const WS_BASE = window.location.hostname === 'localhost'
-  ? 'ws://localhost:8000'
-  : `ws://${window.location.host}`;
+const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const WS_BASE = `${WS_PROTOCOL}//${window.location.host}`;
 
 
 /**

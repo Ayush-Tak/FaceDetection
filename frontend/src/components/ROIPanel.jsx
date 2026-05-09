@@ -25,24 +25,38 @@ export default function ROIPanel({ currentDetection, frameNumber, detections, se
       <div className="card">
         <div className="card-header">Current Detection</div>
         {currentDetection?.roi ? (
-          <div className="stat-grid">
-            <div className="stat-item">
-              <div className="stat-label">X</div>
-              <div className="stat-value accent">{currentDetection.roi.x}</div>
+          <>
+            <div className="stat-grid" style={{ marginBottom: '12px' }}>
+              <div className="stat-item">
+                <div className="stat-label">X, Y</div>
+                <div className="stat-value accent">
+                  {Math.round(currentDetection.roi.x)}, {Math.round(currentDetection.roi.y)}
+                </div>
+              </div>
+              <div className="stat-item">
+                <div className="stat-label">Size (W×H)</div>
+                <div className="stat-value">
+                  {Math.round(currentDetection.roi.width)}×{Math.round(currentDetection.roi.height)}
+                </div>
+              </div>
             </div>
-            <div className="stat-item">
-              <div className="stat-label">Y</div>
-              <div className="stat-value accent">{currentDetection.roi.y}</div>
+            
+            <div className="stat-grid">
+              <div className="stat-item">
+                <div className="stat-label">Center (X,Y)</div>
+                <div className="stat-value" style={{ fontSize: '1.1rem' }}>
+                  {Math.round(currentDetection.roi.x + currentDetection.roi.width / 2)}, 
+                  {Math.round(currentDetection.roi.y + currentDetection.roi.height / 2)}
+                </div>
+              </div>
+              <div className="stat-item">
+                <div className="stat-label">Box Area (px²)</div>
+                <div className="stat-value" style={{ fontSize: '1.1rem' }}>
+                  {Math.round(currentDetection.roi.width * currentDetection.roi.height).toLocaleString()}
+                </div>
+              </div>
             </div>
-            <div className="stat-item">
-              <div className="stat-label">Width</div>
-              <div className="stat-value">{currentDetection.roi.width}</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-label">Height</div>
-              <div className="stat-value">{currentDetection.roi.height}</div>
-            </div>
-          </div>
+          </>
         ) : (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
             {totalFrames > 0 ? 'No face detected in current frame' : 'Waiting for video...'}
