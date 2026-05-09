@@ -6,7 +6,7 @@ client = TestClient(app)
 def test_health_check():
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "service": "mega-ai-backend"}
+    assert response.json() == {"status": "healthy", "service": "face-detection-backend"}
 
 def test_upload_invalid_file_type():
     # Attempt to upload a text file instead of video

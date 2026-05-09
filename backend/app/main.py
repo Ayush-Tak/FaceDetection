@@ -1,5 +1,5 @@
 """
-Mega AI — Real-Time Face Detection Video Streaming System
+Real-Time Face Detection Video Streaming System
 
 FastAPI application entry point with database lifecycle management
 and router registration.
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Create database tables on startup, dispose engine on shutdown."""
-    logger.info("Starting Mega AI backend...")
+    logger.info("Starting Face Detection System backend...")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     logger.info("Database tables created.")
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Mega AI — Face Detection API",
+    title="Face Detection API",
     description="Real-time face detection with ONNX Runtime, zero OpenCV.",
     version="0.1.0",
     lifespan=lifespan,
@@ -67,4 +67,4 @@ app.include_router(roi.router)
 @app.get("/health")
 async def health_check():
     """Basic health check endpoint."""
-    return {"status": "healthy", "service": "mega-ai-backend"}
+    return {"status": "healthy", "service": "face-detection-backend"}

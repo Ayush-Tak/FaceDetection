@@ -1,1 +1,1 @@
-# Mega AI — Face Detection Backend
+# Face Detection Backend

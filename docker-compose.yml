@@ -2,15 +2,15 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-megaai}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-megaai_secret}
-      POSTGRES_DB: ${POSTGRES_DB:-megaai}
+      POSTGRES_USER: ${POSTGRES_USER:-facedbuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-facedb_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-facedb}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-megaai}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-facedbuser}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,7 +22,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://megaai:megaai_secret@postgres:5432/megaai}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://facedbuser:facedb_secret@postgres:5432/facedb}
       UPLOAD_DIR: /app/uploads
     volumes:
       - uploads:/app/uploads

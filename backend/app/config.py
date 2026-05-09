@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     """Central configuration — reads from environment / .env file."""
 
     # Database
-    database_url: str = "postgresql+asyncpg://megaai:megaai_secret@postgres:5432/megaai"
+    database_url: str = "postgresql+asyncpg://facedbuser:facedb_secret@postgres:5432/facedb"
 
     # File uploads
     upload_dir: str = "/app/uploads"

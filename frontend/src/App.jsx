@@ -77,7 +77,7 @@ export default function App() {
     <div className="app">
       {/* Header */}
       <header className="header">
-        <h1><span>Mega</span> AI — Face Detection</h1>
+        <h1>Real-Time <span>Face Detection</span></h1>
         <div className="header-status">
           <span className={`status-dot ${isStreaming ? '' : 'inactive'}`} />
           <span>
